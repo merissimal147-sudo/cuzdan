@@ -82,10 +82,10 @@ h1{font-size:30px}
 
 /* Monet arka planı: soluk */
 body{background:var(--bg)}
-.paint{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);z-index:-1;background-size:cover;background-position:center;opacity:.55;filter:saturate(1.05) brightness(1.12) contrast(.9)}
-.paint::after{content:"";position:absolute;inset:0;background:light-dark(rgba(255,255,255,.45),rgba(20,11,15,.55))}
+.paint{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);z-index:-1;background-size:cover;background-position:center;opacity:.8;filter:saturate(1.1) brightness(1.06) contrast(.95)}
+.paint::after{content:"";position:absolute;inset:0;background:light-dark(rgba(255,255,255,.22),rgba(20,11,15,.45))}
 :root[data-theme=dark] .paint,.paint{} 
-@media(prefers-color-scheme:dark){.paint{opacity:.22;filter:saturate(.7) brightness(.8)}}
+@media(prefers-color-scheme:dark){.paint{opacity:.4;filter:saturate(.8) brightness(.85)}}
 .app{position:relative;z-index:0}
 header.band{background:light-dark(rgba(255,250,251,.6),rgba(20,11,15,.6))}
 @media(min-width:600px){.paint{top:24px;bottom:24px;border-radius:32px}}
