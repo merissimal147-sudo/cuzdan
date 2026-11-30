@@ -19,7 +19,7 @@
    PICTURE: toz pembe bantta "bu ay kalan" rakamı ve sıradaki ödemenin geri sayımı
    COLOUR and TYPE: toz pembe bant #f2c4d0, gül vurgusu #b4537a, koyu bordo mürekkep, uyarı kırmızısı; Space Grotesk + Inter
    LAYOUT: üst bant + sekmeler; telefonda tek kolon */
-:root{color-scheme:light dark;--bg:light-dark(#fffafb,#140b0f);--ink:light-dark(#1f1018,#f6eaef);--mute:light-dark(#6e5a63,#b9a2ad);--line:light-dark(#f0dfe5,#33202a);--rose:light-dark(#b4537a,#e79ab4);--mist:light-dark(#fbeaf0,#2a1620);--hero:light-dark(#f2c4d0,#3a1e29);--heroInk:light-dark(#3d1626,#fbe3eb);--box:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.25));--card:light-dark(#ffffff,#1c1016);--red:light-dark(#c4321f,#ff7a66);--redbg:light-dark(#fdecea,#2a1210);--amber:light-dark(#9a5b00,#ffc163);--amberbg:light-dark(#fff4e0,#2a1d08)}
+:root{color-scheme:light dark;--bg:light-dark(#fffafb,#140b0f);--ink:light-dark(#1f1018,#f6eaef);--mute:light-dark(#6e5a63,#b9a2ad);--line:light-dark(#f0dfe5,#33202a);--rose:light-dark(#b4537a,#e79ab4);--mist:light-dark(#fbeaf0,#2a1620);--hero:light-dark(#f2c4d0,#3a1e29);--heroInk:light-dark(#3d1626,#fbe3eb);--box:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.25));--card:light-dark(#ffffff,#1c1016);--glass:light-dark(rgba(255,255,255,.78),rgba(28,16,22,.84));--heroGlass:light-dark(rgba(242,196,208,.62),rgba(58,30,41,.82));--red:light-dark(#c4321f,#ff7a66);--redbg:light-dark(#fdecea,#2a1210);--amber:light-dark(#9a5b00,#ffc163);--amberbg:light-dark(#fff4e0,#2a1d08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -28,7 +28,7 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;font-weight:600}
 h2{font-size:20px;margin:0 0 12px;font-weight:600}
 .band{padding:clamp(18px,4vw,36px) max(5vw,16px)}
 .wrap{max-width:1000px;margin:0 auto}
-.hero{background:var(--hero);color:var(--heroInk)}
+.hero{background:var(--heroGlass);color:var(--heroInk)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end}
 .lbl{font-size:15px;opacity:.9}
 .big{font-size:clamp(40px,9vw,68px);line-height:1;font-weight:600;white-space:nowrap}
@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .primary{background:var(--rose);color:light-dark(#fff,#1f1018);border:0;font-weight:600;min-height:50px;font-size:17px}
 .primary:disabled{opacity:.5}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card{background:var(--glass);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:16px;padding:20px}
 form{display:grid;gap:12px}
 label{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
 input,select{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
@@ -80,6 +80,15 @@ h1{font-size:30px}
 .fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:max(16px,calc(50% - 204px));width:58px;height:58px;border-radius:999px;border:0;background:var(--rose);color:light-dark(#fff,#1f1018);font-size:32px;line-height:1;box-shadow:0 8px 20px rgba(180,83,122,.4);z-index:21}
 @media(min-width:600px){.tabbar{bottom:24px;border-radius:0 0 32px 32px;max-width:440px}.tabbar::after{content:"";position:absolute;left:-12px;right:-12px;top:100%;height:30px;background:light-dark(#f6dbe3,#0b0609)}.fab{bottom:108px}}
 
+/* Monet arka planı: soluk */
+body{background:var(--bg)}
+.paint{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);z-index:-1;background-size:cover;background-position:center;opacity:.55;filter:saturate(1.05) brightness(1.12) contrast(.9)}
+.paint::after{content:"";position:absolute;inset:0;background:light-dark(rgba(255,255,255,.45),rgba(20,11,15,.55))}
+:root[data-theme=dark] .paint,.paint{} 
+@media(prefers-color-scheme:dark){.paint{opacity:.22;filter:saturate(.7) brightness(.8)}}
+.app{position:relative;z-index:0}
+header.band{background:light-dark(rgba(255,250,251,.6),rgba(20,11,15,.6))}
+@media(min-width:600px){.paint{top:24px;bottom:24px;border-radius:32px}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--rose);color:light-dark(#fff,#1f1018);font:600 clamp(26px,6vw,40px)/1.1 'Space Grotesk',sans-serif;padding:18px 28px;border-radius:18px;z-index:51;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px rgba(180,83,122,.35)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:pop 2.6s ease forwards}@keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}}
@@ -89,6 +98,7 @@ h1{font-size:30px}
 </head>
 <body>
 <div class="app">
+<div class="paint" id="paint" aria-hidden="true"></div>
 <header class="band"><div class="wrap head"><div><h1>Cüzdan</h1><div class="note" id="hello" style="margin-top:4px">Kayıtların sadece bu telefonda saklanır.</div></div><button class="fbbtn" data-t="geri" aria-label="Geri bildirim"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></button></div></header>
 
 <section class="band hero"><div class="wrap">
@@ -398,6 +408,8 @@ $("bkFile").addEventListener("change",async()=>{const f=$("bkFile").files[0];if(
     items=k.filter(x=>x&&typeof x==="object"&&x._id&&x.tur);persist();render();$("bkMsg").textContent=items.length+" kayıt yüklendi.";$("bkMsg").className="msg"}
   catch(e){$("bkMsg").textContent="Bu dosya bir Cüzdan yedeği değil.";$("bkMsg").className="msg err"}
   $("bkFile").value=""});
+const BGS=["bg1.jpg"];
+$("paint").style.backgroundImage="url("+BGS[Math.floor(Math.random()*BGS.length)]+")";
 render();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
