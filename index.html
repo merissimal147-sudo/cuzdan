@@ -522,7 +522,7 @@ $("bkFile").addEventListener("change",async()=>{const f=$("bkFile").files[0];if(
     items=k.filter(x=>x&&typeof x==="object"&&x._id&&x.tur);persist();render();$("bkMsg").textContent=items.length+" kayıt yüklendi.";$("bkMsg").className="msg"}
   catch(e){$("bkMsg").textContent="Bu dosya bir Cüzdan yedeği değil.";$("bkMsg").className="msg err"}
   $("bkFile").value=""});
-const BGS=["bg1.jpg","bg2.jpg","bg3.jpg","bg4.jpg"];
+const BGS=["bg1.jpg","bg2.jpg","bg3.jpg","bg4.jpg","bg5.jpg"];
 {const src=BGS[Math.floor(Math.random()*BGS.length)];$("paint").style.backgroundImage="url("+src+")";
  /* kutuların rengi tablonun renklerine uysun */
  const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d");x.drawImage(im,0,0,48,48);
