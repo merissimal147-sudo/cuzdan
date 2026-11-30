@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cüzdan">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=Pacifico&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;700&display=swap">
 <style>
 /* VOICE: sakin, net, cebinde taşıdığın kişisel bir cüzdan
    IDEA: cüzdanın içindeki ödeme takvimi: sıradaki ödeme her zaman en üstte
@@ -95,6 +95,30 @@ header.band{background:light-dark(rgba(255,250,251,.6),rgba(20,11,15,.6))}
 .tabbar button .ic{transition:transform .2s ease,filter .2s ease;filter:saturate(.85) opacity(.85)}
 .tabbar button[aria-selected=true] .ic{filter:none;transform:translateY(-2px) scale(1.12)}
 
+/* fiş görünümü: renkler tablodan gelir */
+.receipt{--paper:light-dark(hsl(var(--h) 35% 96%),hsl(var(--h) 18% 14%));--inkR:light-dark(hsl(var(--h) 50% 30%),hsl(var(--h) 45% 72%));--lineR:light-dark(hsl(calc(var(--h) + 150) 40% 38%),hsl(calc(var(--h) + 150) 35% 62%));
+  position:relative;background:var(--paper);color:var(--lineR);padding:30px 22px 34px;margin:14px 4px;transform:rotate(-1.2deg);filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:10px;background:linear-gradient(-45deg,var(--paper) 7px,transparent 0) 0 0/14px 10px repeat-x,linear-gradient(45deg,var(--paper) 7px,transparent 0) 0 0/14px 10px repeat-x}
+.receipt::before{top:-10px;transform:scaleY(-1)}.receipt::after{bottom:-10px}
+.r-logo{font-family:Pacifico,cursive;font-size:40px;line-height:1.1;color:var(--inkR);text-align:center;transform:rotate(-3deg)}
+.r-sub{font-family:"Courier Prime",monospace;font-weight:700;font-size:20px;text-align:center;margin:6px 0 14px;color:var(--lineR)}
+.r-meta{display:flex;justify-content:space-between;gap:8px;font-family:"Courier Prime",monospace;font-size:14px;margin-bottom:10px}
+.r-meta i{font-style:normal;font-family:Caveat,cursive;font-size:19px;color:var(--ink);border-bottom:1px solid var(--lineR);padding:0 6px}
+.r-table{border-top:1.5px solid var(--lineR)}
+.r-row{display:grid;grid-template-columns:3.4em minmax(0,1fr) 6.6em 34px;align-items:center;border-bottom:1.5px solid var(--lineR);min-height:38px;font-family:"Courier Prime",monospace;font-size:14px}
+.r-row>span{padding:4px 6px;overflow-wrap:anywhere}.r-row>span:nth-child(3){white-space:nowrap}.r-head>span{white-space:nowrap}.r-row>span:first-child{border-right:1.5px solid var(--lineR);align-self:stretch;display:flex;align-items:center}
+.r-row>span:nth-child(3){border-left:1.5px solid var(--lineR);align-self:stretch;display:flex;align-items:center;justify-content:flex-end;font-variant-numeric:tabular-nums}
+.r-head{font-weight:700;letter-spacing:.04em}
+.hand{font-family:Caveat,cursive;font-size:22px;color:light-dark(hsl(var(--h) 30% 14%),hsl(var(--h) 20% 92%));line-height:1.1}
+.r-sec{font-family:"Courier Prime",monospace;font-weight:700;padding:14px 0 4px;border-bottom:1.5px solid var(--lineR)}
+.r-cat{font-size:13px;min-height:32px}
+.r-total{font-weight:700;font-size:16px;border-bottom:0}.r-total>span:first-child{border-right:0}.r-total>span:nth-child(2){text-align:right}
+.r-total #rTotal{font-family:Caveat,cursive;font-size:26px;color:var(--inkR);border:1.5px solid var(--lineR);border-top:0}
+.r-x{min-height:28px;min-width:28px;width:auto;padding:0 2px;font-family:inherit;border:0;background:none;color:var(--lineR);font-size:20px;line-height:1;opacity:.6}
+.r-x:hover,.r-x:focus-visible{opacity:1}
+.r-thanks{font-family:Pacifico,cursive;font-size:26px;color:var(--inkR);margin-top:16px;transform:rotate(-4deg)}
+.r-foot{font-family:"Courier Prime",monospace;font-size:12px;text-align:right;margin-top:6px;opacity:.85}
+
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--rose);color:light-dark(#fff,#1f1018);font:600 clamp(26px,6vw,40px)/1.1 'Space Grotesk',sans-serif;padding:18px 28px;border-radius:18px;z-index:51;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px hsl(var(--h) var(--s) 34% / .35)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:pop 2.6s ease forwards}@keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}}
@@ -147,7 +171,20 @@ header.band{background:light-dark(rgba(255,250,251,.6),rgba(20,11,15,.6))}
         <div class="msg" id="spMsg" role="status"></div>
       </form>
     </div>
-    <div class="card"><h2 id="spTitle">Bu ayın harcamaları</h2><ul class="list" id="spList"></ul></div>
+    <div class="receipt" id="receipt">
+      <div class="r-logo">Harcamalarım</div>
+      <div class="r-sub" id="spTitle">Kasım fişi</div>
+      <div class="r-meta"><span>Ad: <i id="rName">Ben</i></span><span>Tarih: <i id="rDate"></i></span></div>
+      <div class="r-table">
+        <div class="r-row r-head"><span>GÜN</span><span>NE ALDIN</span><span>TUTAR</span><span></span></div>
+        <div id="spList"></div>
+        <div class="r-sec">KATEGORİ</div>
+        <div id="rCats"></div>
+        <div class="r-row r-total"><span></span><span>TOPLAM:</span><span id="rTotal">0</span><span></span></div>
+      </div>
+      <div class="r-thanks">Teşekkürler!</div>
+      <div class="r-foot" id="rFoot">Cüzdan · kendi telefonunda</div>
+    </div>
   </div></section>
 
   <section data-p="duzen" hidden><div class="grid2">
@@ -319,9 +356,12 @@ function render(){
   $("esList").innerHTML=est.length?est.map(e=>{const d=(e.tarih||"").split("-");const[t,c]=whenTag(estDate(e));return `<li><div><div class="d">${esc(e.ad)}</div><div class="s">${esc(d[2]+"."+d[1]+"."+d[0])} · <span class="tag ${c}">${esc(t)}</span></div></div><div class="a">${esc(fmt(+e.tutar||0))}</div><button class="sm" data-del="${esc(e._id)}">Sil</button></li>`}).join(""):`<li class="empty" style="display:block">Henüz plan yok.</li>`;
   const paidThis=fx.filter(p=>p.son===curYM);
   if(paidThis.length)$("upcoming").insertAdjacentHTML("beforeend",`<li style="display:block" class="s">Bu ay ödendi: ${paidThis.map(p=>esc(p.ad)).join(", ")}</li>`);
-  $("spTitle").textContent=AY[T0.getMonth()]+" harcamaları · "+fmt(sSp);
+  $("spTitle").textContent=AY[T0.getMonth()]+" "+T0.getFullYear()+" fişi";$("rDate").textContent=pad(T0.getDate())+"."+pad(T0.getMonth()+1)+"."+T0.getFullYear();
+  $("rTotal").textContent=fmt(sSp);
+  {const bc={};for(const i of sp)bc[i.kategori||"Diğer"]=(bc[i.kategori||"Diğer"]||0)+(+i.tutar||0);
+   $("rCats").innerHTML=Object.entries(bc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="r-row r-cat"><span></span><span>${esc(k.toLocaleUpperCase("tr"))}</span><span>${esc(fmt(v))}</span><span></span></div>`).join("")||`<div class="r-row r-cat"><span></span><span>—</span><span></span><span></span></div>`;}
   $("spList").innerHTML=sp.length?sp.sort((a,b)=>(b.tarih||"").localeCompare(a.tarih||"")||(b.zaman||0)-(a.zaman||0)).map(i=>{const d=(i.tarih||"").split("-");
-    return `<li><div><div class="d">${esc(i.aciklama||i.kategori)}</div><div class="s">${esc(d[2]+"."+d[1])} · ${esc(i.kategori)} · ${esc(i.odeme)}</div></div><div class="a">${esc(fmt(+i.tutar||0))}</div><button class="sm" data-del="${esc(i._id)}">Sil</button></li>`}).join(""):`<li class="empty" style="display:block">Bu ay henüz harcama yok.</li>`;
+    return `<div class="r-row"><span class="hand">${esc(+d[2])}</span><span class="hand">${esc(i.aciklama||i.kategori)}</span><span class="hand">${esc(new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}).format(+i.tutar||0))}</span><button class="r-x" data-del="${esc(i._id)}" aria-label="Sil">×</button></div>`}).join(""):`<div class="r-row"><span></span><span class="hand" style="opacity:.6">Henüz harcama yok</span><span></span><span></span></div>`;
   $("fxList").innerHTML=fx.length?fx.map(p=>`<li><div><div class="d">${esc(p.ad)}</div><div class="s">Ayın ${esc(p.gun)}. günü${p.kalan!=null?" · "+esc(p.kalan)+" taksit kaldı":" · sürekli"}</div></div><div class="a">${esc(fmt(+p.tutar||0))}</div><button class="sm" data-del="${esc(p._id)}">Sil</button></li>`).join(""):`<li class="empty" style="display:block">Henüz yok.</li>`;
   $("inList").innerHTML=inc.length?inc.map(p=>`<li><div><div class="d">${esc(p.ad)}</div><div class="s">Ayın ${esc(p.gun)}. günü</div></div><div class="a">${esc(fmt(+p.tutar||0))}</div><button class="sm" data-del="${esc(p._id)}">Sil</button></li>`).join(""):`<li class="empty" style="display:block">Henüz yok.</li>`;
   const bdLinks=bds.map(({b,d})=>{const e=new Date(d);e.setDate(e.getDate()+1);const f=x=>ymd(x).replace(/-/g,"");
@@ -388,7 +428,7 @@ document.addEventListener("click",async e=>{
     const upd={son:ymd(nextDue(p)).slice(0,7)};
     if(p.kalan!=null)upd.kalan=Math.max(0,p.kalan-1);
     try{await col.doc(p._id).update(upd)}catch(err){pd.disabled=false}}
-  if(dl&&col){if(armed!==dl.dataset.del){armed=dl.dataset.del;dl.textContent="Emin misin?";setTimeout(()=>{if(armed===dl.dataset.del){armed=null;dl.textContent="Sil"}},3000);return}
+  if(dl&&col){if(armed!==dl.dataset.del){armed=dl.dataset.del;const isX=dl.classList.contains("r-x");dl.textContent=isX?"sil?":"Emin misin?";setTimeout(()=>{if(armed===dl.dataset.del){armed=null;dl.textContent=isX?"×":"Sil"}},3000);return}
     armed=null;dl.disabled=true;try{await col.doc(dl.dataset.del).delete()}catch(err){dl.disabled=false}}
 });
 
