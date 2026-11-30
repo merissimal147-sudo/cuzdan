@@ -19,8 +19,8 @@
    PICTURE: toz pembe bantta "bu ay kalan" rakamı ve sıradaki ödemenin geri sayımı
    COLOUR and TYPE: renkler arka plandaki tablodan otomatik çıkarılır, uyarı kırmızısı; Space Grotesk + Inter
    LAYOUT: üst bant + sekmeler; telefonda tek kolon */
-:root{color-scheme:light dark;--bg:light-dark(hsl(var(--h) 30% 98.5%),hsl(var(--h) 25% 6%));--ink:light-dark(hsl(var(--h) 30% 10%),hsl(var(--h) 20% 94%));--mute:light-dark(hsl(var(--h) 10% 38%),hsl(var(--h) 12% 70%));--line:light-dark(hsl(var(--h) 25% 88%),hsl(var(--h) 20% 20%));--h:110;--s:45%;--rose:light-dark(hsl(var(--h) var(--s) 34%),hsl(var(--h) var(--s) 72%));--mist:light-dark(hsl(var(--h) var(--s) 94%),hsl(var(--h) 30% 14%));--hero:light-dark(hsl(var(--h) var(--s) 85%),hsl(var(--h) 30% 18%));--heroInk:light-dark(hsl(var(--h) 50% 14%),hsl(var(--h) 40% 93%));--box:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.25));--card:light-dark(#ffffff,hsl(var(--h) 20% 10%));--glass:light-dark(hsl(var(--h) 30% 99% / .8),hsl(var(--h) 25% 10% / .84));--heroGlass:light-dark(hsl(var(--h) var(--s) 86% / .62),hsl(var(--h) 30% 16% / .82));--red:light-dark(#c4321f,#ff7a66);--redbg:light-dark(#fdecea,#2a1210);--amber:light-dark(#9a5b00,#ffc163);--amberbg:light-dark(#fff4e0,#2a1d08)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(hsl(var(--h) 30% 98.5%),hsl(var(--h) 25% 6%));--ink:light-dark(hsl(var(--h) 30% 10%),hsl(var(--h) 20% 94%));--mute:light-dark(hsl(var(--h) 10% 38%),hsl(var(--h) 12% 70%));--line:light-dark(hsl(var(--h) 25% 88%),hsl(var(--h) 20% 20%));--h:110;--s:45%;--rose:light-dark(hsl(var(--h) var(--s) 34%),hsl(var(--h) var(--s) 72%));--mist:light-dark(hsl(var(--h) var(--s) 94%),hsl(var(--h) 30% 14%));--hero:light-dark(hsl(var(--h) var(--s) 85%),hsl(var(--h) 30% 18%));--heroInk:light-dark(hsl(var(--h) 50% 14%),hsl(var(--h) 40% 93%));--box:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.25));--card:light-dark(#ffffff,hsl(var(--h) 20% 10%));--glass:light-dark(hsl(var(--h) 30% 99% / .8),hsl(var(--h) 25% 10% / .84));--heroGlass:light-dark(hsl(var(--h) var(--s) 86% / .62),hsl(var(--h) 30% 16% / .82));--red:light-dark(#c4321f,#ff7a66);--redbg:light-dark(#fdecea,#2a1210);--amber:light-dark(#9a5b00,#ffc163);--amberbg:light-dark(#fff4e0,#2a1d08)}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
@@ -85,7 +85,6 @@ body{background:var(--bg)}
 .paint{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(440px,100%);z-index:-1;background-size:cover;background-position:center;opacity:.8;filter:saturate(1.1) brightness(1.06) contrast(.95)}
 .paint::after{content:"";position:absolute;inset:0;background:light-dark(rgba(255,255,255,.22),hsl(var(--h) 20% 6% / .45))}
 :root[data-theme=dark] .paint,.paint{} 
-@media(prefers-color-scheme:dark){.paint{opacity:.4;filter:saturate(.8) brightness(.85)}}
 .app{position:relative;z-index:0}
 header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6% / .6))}
 @media(min-width:600px){.paint{top:24px;bottom:24px;border-radius:32px}}
@@ -312,7 +311,9 @@ const dim=(y,m)=>new Date(y,m+1,0).getDate();
 const dueIn=(y,m,day)=>new Date(y,m,Math.min(day,dim(y,m)));
 function nextDue(p){
   const y=T0.getFullYear(),m=T0.getMonth();
-  if(p.son&&p.son>=curYM){const[sy,sm]=p.son.split("-").map(Number);return dueIn(sy,sm,p.gun)}
+  let son=p.son;
+  if(!son&&p.zaman){const c=new Date(p.zaman),c0=new Date(c.getFullYear(),c.getMonth(),c.getDate());if(dueIn(c.getFullYear(),c.getMonth(),p.gun)<c0)son=ymKey(c.getFullYear(),c.getMonth());}
+  if(son&&son>=curYM){const[sy,sm]=son.split("-").map(Number);return dueIn(sy,sm,p.gun)}
   return dueIn(y,m,p.gun);
 }
 const days=d=>Math.round((d-T0)/864e5);
