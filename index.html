@@ -121,6 +121,8 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
 .ek{display:flex;gap:8px;margin-top:8px}.ek input{min-height:40px;font-size:16px}
 
 .koyu .paint{opacity:.45;filter:saturate(.85) brightness(.8)}
+.testbar{background:hsl(var(--h) 40% 22%);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.testbar button{min-height:32px;font-size:13px;padding:0 10px;background:#fff;color:hsl(var(--h) 40% 22%);border:0;flex:none}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--rose);color:light-dark(#fff,hsl(var(--h) 30% 10%));font:600 clamp(26px,6vw,40px)/1.1 'Space Grotesk',sans-serif;padding:18px 28px;border-radius:18px;z-index:51;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px hsl(var(--h) var(--s) 34% / .35)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:pop 2.6s ease forwards}@keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}}
@@ -131,6 +133,7 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
 </head>
 <body>
 <div class="app">
+<div class="testbar" id="testbar" hidden>Test hesabı: Buradaki kayıtlar gerçek cüzdanına karışmaz. <button type="button" id="testReset">Baştan başla</button></div>
 <div class="paint" id="paint" aria-hidden="true"></div>
 <header class="band"><div class="wrap head"><div><h1>Cüzdan</h1><div class="note" id="hello" style="margin-top:4px">Kayıtların sadece bu telefonda saklanır.</div></div><div class="hbtns"><button class="fbbtn" id="themeBtn" type="button" aria-label="Koyu temaya geç"><svg id="themeIc" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"></svg></button><button class="fbbtn" data-t="geri" aria-label="Geri bildirim"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/></svg></button></div></div></header>
 
@@ -502,13 +505,30 @@ document.addEventListener("click",async e=>{
 
 
 /* telefonda saklama */
-const KEY="cuzdan-v1";
+const TEST=location.hash==="#test";
+const KEY=TEST?"cuzdan-test":"cuzdan-v1";
+window.addEventListener("hashchange",()=>location.reload());
+function seed(){const day=k=>{const x=new Date(T0);x.setDate(x.getDate()-k);return ymd(x)},fut=k=>{const x=new Date(T0);x.setDate(x.getDate()+k);return x};let n=0;const id=()=>"s"+(++n);
+  const b1=fut(9),b2=fut(40),out=[
+  {_id:id(),tur:"hesap",ad:"Garanti kredi kartı",tip:"Kredi kartı",kim:null,kesim:11,son:21,odenen:dueIn(T0.getFullYear(),T0.getMonth(),21)<T0?ymKey(T0.getFullYear(),T0.getMonth()):ymKey(T0.getFullYear(),T0.getMonth()-1),ekstre:null},
+  {_id:id(),tur:"hesap",ad:"Ziraat",tip:"Banka hesabı",kim:"Benim"},
+  {_id:id(),tur:"gelir",ad:"Burs",tutar:4000,gun:10,hesap:"Ziraat"},{_id:id(),tur:"gelir",ad:"Part-time maaş",tutar:20000,gun:15,hesap:"Ziraat"},
+  {_id:id(),tur:"odeme",ad:"Kredi taksiti",tutar:9100,gun:14,kalan:6,son:null,hesap:"Ziraat",zaman:Date.now()},
+  {_id:id(),tur:"odeme",ad:"Yurt ücreti",tutar:2000,gun:5,kalan:null,son:null,hesap:"Ziraat",zaman:Date.now()},
+  {_id:id(),tur:"tahmini",ad:"Hafta sonu kızlarla dışarı",tutar:1500,tarih:ymd(fut(4))},
+  {_id:id(),tur:"dogumgunu",ad:"Ayşe",ay:b1.getMonth()+1,gun:b1.getDate(),butce:1000,alindi:null},
+  {_id:id(),tur:"dogumgunu",ad:"Zeynep",ay:b2.getMonth()+1,gun:b2.getDate(),butce:750,alindi:null}];
+  const ex=[["Kahve",120,"Yemek/Kafe"],["Market",850,"Market"],["Taksi",310,"Ulaşım"],["Öğle yemeği",420,"Yemek/Kafe"],["Kitap",380,"Eğitim"],["Market",640,"Market"],["Sinema",300,"Eğlence"]];
+  for(let k=0;k<10;k++){const[e,a,c]=ex[k%ex.length];const d=day(k);out.push({_id:id(),tur:"harcama",tutar:a+(k*37)%200,aciklama:e,kategori:c,odeme:k%2?"Garanti kredi kartı":"Nakit",tarih:d,ay:d.slice(0,7),zaman:k})}
+  return out}
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){return false}}
 let seq=Date.now();const newId=()=>(seq++).toString(36)+Math.random().toString(36).slice(2,6);
 const docRef=i=>({update:async u=>{const x=items.find(y=>y._id===i);if(x)Object.assign(x,u);persist();render()},delete:async()=>{items=items.filter(y=>y._id!==i);persist();render()}});
 col={add:async d=>{const i=newId();items.push(Object.assign({_id:i},d));if(!persist())throw {code:"quota_exceeded"};render();return docRef(i)},doc:docRef};
 items=load();
+if(TEST){$("testbar").hidden=false;$("hello").textContent="Test hesabı";if(!items.length){items=seed();persist()}
+  $("testReset").addEventListener("click",()=>{items=seed();persist();render()});}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 $("status").hidden=true;
 $("fbSend").addEventListener("click",()=>{const t=$("fbText").value.trim();if(!t)return;
