@@ -74,7 +74,7 @@ body{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:calc(76px + e
 .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 h1{font-size:30px}
 .hbtns{display:flex;gap:8px}.fbbtn{width:44px;padding:0;display:grid;place-items:center;border-radius:999px;color:var(--rose)}
-.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
 .tabbar button{border:0;background:none;min-height:56px;padding:4px 0;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);border-radius:12px}
 .tabbar button[aria-selected=true]{color:var(--rose);background:var(--mist)}
 .fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:max(16px,calc(50% - 204px));width:58px;height:58px;border-radius:999px;border:0;background:var(--rose);color:light-dark(#fff,hsl(var(--h) 30% 10%));font-size:32px;line-height:1;box-shadow:0 8px 20px hsl(var(--h) var(--s) 34% / .4);z-index:21}
@@ -123,6 +123,10 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
 .koyu .paint{opacity:.45;filter:saturate(.85) brightness(.8)}
 .testbar{background:hsl(var(--h) 40% 22%);color:#fff;font-size:13px;font-weight:600;padding:8px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .testbar button{min-height:32px;font-size:13px;padding:0 10px;background:#fff;color:hsl(var(--h) 40% 22%);border:0;flex:none}
+.invtop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px}
+.tag.up{background:light-dark(#e6f5ea,#123018);color:light-dark(#1e7a3c,#7fd69a)}.tag.down{background:var(--redbg);color:var(--red)}
+.bar{height:12px;border-radius:999px;background:var(--mist);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--rose);border-radius:999px}
+.tabbar button span{font-size:10.5px}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 .toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--rose);color:light-dark(#fff,hsl(var(--h) 30% 10%));font:600 clamp(26px,6vw,40px)/1.1 'Space Grotesk',sans-serif;padding:18px 28px;border-radius:18px;z-index:51;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px hsl(var(--h) var(--s) 34% / .35)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:pop 2.6s ease forwards}@keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}}
@@ -259,6 +263,35 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
       <h2 style="margin-top:24px">Doğum günleri</h2><ul class="list" id="bdList"></ul></div>
   </div></section>
 
+  <section data-p="yatirim" hidden><div class="grid2">
+    <div class="card">
+      <h2>Yatırımlarım</h2>
+      <div class="invtop"><div><div class="lbl" style="opacity:1;color:var(--mute)">Toplam değer</div><div class="num" id="invTotal" style="font-size:36px;font-weight:600">0 ₺</div></div><div id="invPL" class="tag"></div></div>
+      <ul class="list" id="invList"></ul>
+      <h2 style="margin-top:22px">Yatırım ekle</h2>
+      <form id="fInv" autocomplete="off">
+        <div class="row2"><label>Türü<select id="ivType"><option>Altın</option><option>Döviz</option><option>Hisse / fon</option><option>Diğer</option></select></label>
+        <label>Adı<input id="ivName" maxlength="40" placeholder="Örn. Gram altın"></label></div>
+        <div class="row2"><label>Miktar<input id="ivQty" inputmode="decimal" placeholder="Örn. 5"></label><label>Alış fiyatı (1 adet, TL)<input id="ivBuy" inputmode="decimal" placeholder="Bilmiyorsan boş bırak"></label></div>
+        <label>Bugünkü fiyatı (1 adet, TL)<input id="ivNow" inputmode="decimal" placeholder="Örn. 3.050"></label>
+        <button class="primary" type="submit">Yatırımı ekle</button>
+        <div class="msg" id="ivMsg" role="status"></div>
+      </form>
+      <p class="note">Fiyatları sen yazıyorsun. Arada bir "Fiyat" butonuyla güncelle, değer ve kâr/zarar kendiliğinden hesaplanır.</p>
+    </div>
+    <div class="card">
+      <h2>Birikim hedeflerim</h2>
+      <ul class="list" id="goalList"></ul>
+      <h2 style="margin-top:22px">Hedef ekle</h2>
+      <form id="fGoal" autocomplete="off">
+        <label>Neye biriktiriyorsun?<input id="glName" maxlength="40" placeholder="Örn. Erasmus"></label>
+        <div class="row2"><label>Hedef tutar (TL)<input id="glAmt" inputmode="decimal" placeholder="Örn. 50.000"></label><label>Ne zamana? (isteğe bağlı)<input id="glDate" type="date"></label></div>
+        <button class="primary" type="submit">Hedefi ekle</button>
+        <div class="msg" id="glMsg" role="status"></div>
+      </form>
+    </div>
+  </div></section>
+
   <section data-p="hatir" hidden><div class="card" style="max-width:640px">
     <h2>Telefonun sana hatırlatsın</h2>
     <p style="margin-top:0">Her ödemeyi bir kez takvimine ekle. Etkinlik <b>her ay tekrarlanır</b>, telefonun da ödeme gününden önce bildirim gönderir. Uygulamayı açık tutman gerekmez.</p>
@@ -283,6 +316,7 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
   <button role="tab" data-t="harcama" aria-selected="false"><svg class="ic" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="4" y="9" width="24" height="17" rx="4" class="c1 st"/><ellipse cx="10" cy="15" rx="5" ry="2.5" class="c2" opacity="0.6" transform="rotate(-12 10 15)"/><ellipse cx="16" cy="22" rx="6" ry="2" class="c3" opacity="0.35" transform="rotate(6 16 22)"/><path d="M6 9l14-4.5 2.5 4.5" class="c2 st" stroke-linejoin="round"/><rect x="19" y="14" width="10" height="7" rx="3.5" class="c4 st"/><circle cx="23" cy="17.5" r="1.4" class="c3"/></svg><span>Harcama</span></button>
   <button role="tab" data-t="plan" aria-selected="false"><svg class="ic" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="4.5" y="7" width="23" height="20" rx="4" class="c2 st"/><path d="M4.5 11a4 4 0 014-4h15a4 4 0 014 4v2h-23z" class="c1 st"/><path d="M11 4.5v5M21 4.5v5" class="st" stroke-linecap="round"/><ellipse cx="11" cy="20" rx="4" ry="2" class="c3" opacity="0.3" transform="rotate(-8 11 20)"/><ellipse cx="19.0" cy="20.0" rx="2.2" ry="1.5" class="c4" transform="rotate(0 19.0 20.0)"/><ellipse cx="16.92715672504854" cy="22.85313518908538" rx="2.2" ry="1.5" class="c4" transform="rotate(72 16.92715672504854 22.85313518908538)"/><ellipse cx="13.573079728535156" cy="21.7635356520221" rx="2.2" ry="1.5" class="c4" transform="rotate(144 13.573079728535156 21.7635356520221)"/><ellipse cx="13.572752974387955" cy="18.23691410400472" rx="2.2" ry="1.5" class="c4" transform="rotate(216 13.572752974387955 18.23691410400472)"/><ellipse cx="16.926628002697996" cy="17.1466930511044" rx="2.2" ry="1.5" class="c4" transform="rotate(288 16.926628002697996 17.1466930511044)"/><circle cx="16" cy="20" r="1.6" class="c3"/></svg><span>Planlar</span></button>
   <button role="tab" data-t="duzen" aria-selected="false"><svg class="ic" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7 4h18v23l-3-2-3 2-3-2-3 2-3-2-3 2z" class="c2 st" stroke-linejoin="round"/><ellipse cx="16" cy="11" rx="6" ry="2.2" class="c1" opacity="0.5" transform="rotate(-6 16 11)"/><path d="M11 10h10M11 14.5h10M11 19h6" class="st" stroke-linecap="round"/><circle cx="22" cy="21" r="4.2" class="c4 st"/><path d="M22 19v4" class="st" stroke-linecap="round"/></svg><span>Ödemeler</span></button>
+  <button role="tab" data-t="yatirim" aria-selected="false"><svg class="ic" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><ellipse cx="16" cy="27" rx="9" ry="2" class="c3" opacity=".5"/><path d="M16 26V14" class="st" stroke-linecap="round"/><path d="M16 17c-6 0-9-4-9-9 6 0 9 4 9 9z" class="c1 st" stroke-linejoin="round"/><path d="M16 14c0-5 3-8 9-8 0 5-3 8-9 8z" class="c2 st" stroke-linejoin="round"/><circle cx="23" cy="22" r="4.5" class="c4 st"/><path d="M23 20v4" class="st" stroke-linecap="round"/></svg><span>Yatırım</span></button>
   <button role="tab" data-t="hatir" aria-selected="false"><svg class="ic" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><ellipse cx="16" cy="27" rx="6" ry="1.6" class="c3" opacity="0.5" transform="rotate(0 16 27)"/><path d="M8 22v-7a8 8 0 0116 0v7l2.5 2.5h-21z" class="c1 st" stroke-linejoin="round"/><ellipse cx="12.5" cy="14" rx="2.4" ry="4" class="c2" opacity="0.65" transform="rotate(-15 12.5 14)"/><circle cx="16" cy="26" r="2.4" class="c4 st"/><path d="M16 4.5v2.5" class="st" stroke-linecap="round"/><path d="M26 6l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" class="c4"/></svg><span>Hatırlat</span></button>
 </nav>
 </div>
@@ -353,6 +387,24 @@ function fillAcc(accs){
     el.innerHTML=(first?`<option value="">${first}</option>`:"")+list.map(o=>`<option>${esc(o)}</option>`).join("");
     if([...el.options].some(o=>o.value===v))el.value=v;}
 }
+function renderInv(){
+  const inv=items.filter(i=>i.tur==="yatirim"),gl=items.filter(i=>i.tur==="hedef");
+  let tot=0,cost=0,hasCost=false;
+  $("invList").innerHTML=inv.length?inv.map(v=>{const val=(+v.miktar||0)*(+v.fiyat||0);tot+=val;let pl="";
+    if(v.alis){const c=(+v.miktar||0)*(+v.alis);cost+=c;hasCost=true;const d=val-c,p=c?d/c*100:0;pl=`<span class="tag ${d>=0?"up":"down"}">${d>=0?"+":""}${esc(fmt(Math.round(d)))} (${d>=0?"+":""}${p.toFixed(1)}%)</span>`}
+    return `<li><div><div class="d">${esc(v.ad)} <span class="tag">${esc(v.tip)}</span></div><div class="s">${esc(new Intl.NumberFormat("tr-TR").format(+v.miktar||0))} adet · 1 adet ${esc(fmt(+v.fiyat||0))}${v.tarih?" ("+esc(v.tarih.split("-").reverse().slice(0,2).join("."))+")":""}</div><div class="s">${pl}</div>
+      <div class="ek" hidden><input inputmode="decimal" placeholder="Bugünkü fiyat (1 adet)" aria-label="Bugünkü fiyat"><button class="sm" data-invsave="${esc(v._id)}">Kaydet</button></div></div>
+      <div class="a">${esc(fmt(Math.round(val)))}</div><div style="display:grid;gap:6px"><button class="sm" data-ektoggle="1">Fiyat</button><button class="sm" data-del="${esc(v._id)}">Sil</button></div></li>`}).join(""):`<li class="empty" style="display:block">Henüz yatırım yok. Örn. "Gram altın, 5 adet".</li>`;
+  $("invTotal").textContent=fmt(Math.round(tot));
+  if(hasCost){const d=tot-cost;$("invPL").className="tag "+(d>=0?"up":"down");$("invPL").textContent=(d>=0?"Kâr ":"Zarar ")+fmt(Math.round(Math.abs(d)))}else{$("invPL").className="";$("invPL").textContent=""}
+  $("goalList").innerHTML=gl.length?gl.map(g=>{const have=+g.birikim||0,tgt=+g.hedef||0,p=tgt?Math.min(100,have/tgt*100):0,done=have>=tgt&&tgt>0;let sub="";
+    if(!done&&g.tarih){const[a,b,c]=g.tarih.split("-").map(Number);const end=new Date(a,b-1,c);const mo=Math.max(1,(end.getFullYear()-T0.getFullYear())*12+end.getMonth()-T0.getMonth());
+      sub=days(end)<0?"Hedef tarihi geçti":"Ayda "+fmt(Math.ceil((tgt-have)/mo))+" biriktirirsen "+trDate(end)+" "+end.getFullYear()+"'e yetişir"}
+    return `<li style="grid-template-columns:minmax(0,1fr) auto"><div><div class="d">${esc(g.ad)} ${done?'<span class="tag up">Tamamlandı!</span>':""}</div>
+      <div class="bar"><i style="width:${p.toFixed(1)}%"></i></div><div class="s">${esc(fmt(have))} / ${esc(fmt(tgt))} · %${Math.floor(p)}${sub?" · "+esc(sub):""}</div>
+      <div class="ek" hidden><input inputmode="decimal" placeholder="Eklenecek tutar" aria-label="Eklenecek tutar"><button class="sm" data-goalsave="${esc(g._id)}">Ekle</button></div></div>
+      <div style="display:grid;gap:6px"><button class="sm" data-ektoggle="1">Para ekle</button><button class="sm" data-del="${esc(g._id)}">Sil</button></div></li>`}).join(""):`<li class="empty" style="display:block">Henüz hedef yok. Örn. "Erasmus, 50.000 TL".</li>`;
+}
 function render(){
   const fx=items.filter(i=>i.tur==="odeme"),inc=items.filter(i=>i.tur==="gelir"),sp=items.filter(i=>i.tur==="harcama"&&i.ay===curYM);
   const est=items.filter(i=>i.tur==="tahmini").sort((a,b)=>(a.tarih||"").localeCompare(b.tarih||""));
@@ -422,6 +474,7 @@ function render(){
     return `<div class="r-row"><span class="hand">${esc(+d[2])}</span><span class="hand">${esc(i.aciklama||i.kategori)}</span><span class="hand">${esc(new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}).format(+i.tutar||0))}</span><button class="r-x" data-del="${esc(i._id)}" aria-label="Sil">×</button></div>`}).join(""):`<div class="r-row"><span></span><span class="hand" style="opacity:.6">Henüz harcama yok</span><span></span><span></span></div>`;
   $("fxList").innerHTML=fx.length?fx.map(p=>`<li><div><div class="d">${esc(p.ad)}</div><div class="s">Ayın ${esc(p.gun)}. günü${p.kalan!=null?" · "+esc(p.kalan)+" taksit kaldı":" · sürekli"}${p.hesap?" · "+esc(p.hesap)+"'tan":""}</div></div><div class="a">${esc(fmt(+p.tutar||0))}</div><button class="sm" data-del="${esc(p._id)}">Sil</button></li>`).join(""):`<li class="empty" style="display:block">Henüz yok.</li>`;
   $("inList").innerHTML=inc.length?inc.map(p=>`<li><div><div class="d">${esc(p.ad)}</div><div class="s">Ayın ${esc(p.gun)}. günü${p.hesap?" · "+esc(p.hesap)+"'a yatıyor":""}</div></div><div class="a">${esc(fmt(+p.tutar||0))}</div><button class="sm" data-del="${esc(p._id)}">Sil</button></li>`).join(""):`<li class="empty" style="display:block">Henüz yok.</li>`;
+  renderInv();
   const bdLinks=bds.map(({b,d})=>{const e=new Date(d);e.setDate(e.getDate()+1);const f=x=>ymd(x).replace(/-/g,"");
     const url="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(gen(b.ad)+" doğum günü – hediye")+"&dates="+f(d)+"/"+f(e)+"&recur="+encodeURIComponent("RRULE:FREQ=YEARLY");
     return `<li style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(b.ad)} (doğum günü)</span><a href="${esc(url)}" target="_blank" rel="noopener">Google Takvim'e ekle</a></li>`}).join("");
@@ -433,9 +486,9 @@ function render(){
 
 
 /* kutlama: gelir eklenince simler */
-function celebrate(amount){
+function celebrate(amount,msg){
   const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const toast=document.createElement("div");toast.className="toast";toast.textContent="+"+fmt(amount)+" geldi!";document.body.appendChild(toast);
+  const toast=document.createElement("div");toast.className="toast";toast.textContent=msg||("+"+fmt(amount)+" geldi!");document.body.appendChild(toast);
   setTimeout(()=>toast.remove(),2600);
   if(reduce)return;
   const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
@@ -478,6 +531,12 @@ $("fHs").addEventListener("submit",async e=>{e.preventDefault();const n=$("hsNam
   if(tp==="Kredi kartı"){if(!(k>=1&&k<=31&&s>=1&&s<=31)){m.textContent="Kredi kartı için kesim ve son ödeme gününü yaz.";m.className="msg err";return}
     d.kesim=k;d.son=s;const y=T0.getFullYear(),mo=T0.getMonth();d.odenen=dueIn(y,mo,s)<T0?ymKey(y,mo):ymKey(y,mo-1);d.ekstre=null}
   if(await add(d,"hsMsg",n+" eklendi.")){for(const id of ["hsName","hsWho","hsCut","hsDue"])$(id).value="";}});
+$("fInv").addEventListener("submit",async e=>{e.preventDefault();const n=$("ivName").value.trim(),q=num($("ivQty").value),nw=num($("ivNow").value),by=$("ivBuy").value.trim()===""?null:num($("ivBuy").value),m=$("ivMsg");
+  if(!n||!(q>0)||!(nw>0)||(by!==null&&!(by>0))){m.textContent="Adı, miktarı ve bugünkü fiyatı yaz.";m.className="msg err";return}
+  if(await add({tur:"yatirim",ad:n.slice(0,40),tip:$("ivType").value,miktar:q,alis:by,fiyat:nw,tarih:ymd(T0)},"ivMsg",n+" eklendi.")){for(const id of ["ivName","ivQty","ivBuy","ivNow"])$(id).value="";}});
+$("fGoal").addEventListener("submit",async e=>{e.preventDefault();const n=$("glName").value.trim(),t=num($("glAmt").value),d=$("glDate").value||null,m=$("glMsg");
+  if(!n||!(t>0)){m.textContent="Hedefin adını ve tutarını yaz.";m.className="msg err";return}
+  if(await add({tur:"hedef",ad:n.slice(0,40),hedef:Math.round(t*100)/100,birikim:0,tarih:d},"glMsg",n+" hedefi eklendi.")){for(const id of ["glName","glAmt","glDate"])$(id).value="";}});
 $("fInc").addEventListener("submit",async e=>{e.preventDefault();const t=num($("inAmt").value),g=parseInt($("inDay").value,10),n=$("inName").value.trim();
   if(!n||!(t>0)||!(g>=1&&g<=31)){$("inMsg").textContent="Adı, tutarı ve 1–31 arası bir gün yaz.";$("inMsg").className="msg err";return}
   if(await add({tur:"gelir",ad:n.slice(0,40),tutar:Math.round(t*100)/100,gun:g,hesap:$("inAcc").value||null},"inMsg",n+" eklendi.")){celebrate(t);$("inName").value="";$("inAmt").value="";$("inDay").value="";}});
@@ -487,6 +546,11 @@ document.addEventListener("click",async e=>{
   const pd=e.target.closest("[data-paid]"),dl=e.target.closest("[data-del]"),ep=e.target.closest("[data-estpaid]");
   const et=e.target.closest("[data-ektoggle]"),es=e.target.closest("[data-eksave]"),cp=e.target.closest("[data-cardpaid]");
   if(et){const box=et.closest("li").querySelector(".ek");box.hidden=!box.hidden;if(!box.hidden)box.querySelector("input").focus();return}
+  const is=e.target.closest("[data-invsave]"),gs=e.target.closest("[data-goalsave]");
+  if(is&&col){const v=num(is.parentNode.querySelector("input").value);if(!(v>0))return;await col.doc(is.dataset.invsave).update({fiyat:v,tarih:ymd(T0)});return}
+  if(gs&&col){const g=items.find(i=>i._id===gs.dataset.goalsave);const v=num(gs.parentNode.querySelector("input").value);if(!g||!(v>0))return;
+    const before=+g.birikim||0,after=Math.round((before+v)*100)/100;await col.doc(g._id).update({birikim:after});
+    if(before<g.hedef&&after>=g.hedef)celebrate(after,"Hedef tamamlandı!");return}
   if(es&&col){const a=items.find(i=>i._id===es.dataset.eksave);const v=num(es.parentNode.querySelector("input").value);if(!a||!(v>=0))return;
     await col.doc(a._id).update({ekstre:{ay:cardInfo(a).key,tutar:Math.round(v*100)/100}});return}
   if(cp&&col){const a=items.find(i=>i._id===cp.dataset.cardpaid);if(!a)return;cp.disabled=true;await col.doc(a._id).update({odenen:cardInfo(a).key,ekstre:null});return}
@@ -517,6 +581,9 @@ function seed(){const day=k=>{const x=new Date(T0);x.setDate(x.getDate()-k);retu
   {_id:id(),tur:"odeme",ad:"Yurt ücreti",tutar:2000,gun:5,kalan:null,son:null,hesap:"Ziraat",zaman:Date.now()},
   {_id:id(),tur:"tahmini",ad:"Hafta sonu kızlarla dışarı",tutar:1500,tarih:ymd(fut(4))},
   {_id:id(),tur:"dogumgunu",ad:"Ayşe",ay:b1.getMonth()+1,gun:b1.getDate(),butce:1000,alindi:null},
+  {_id:id(),tur:"yatirim",ad:"Gram altın",tip:"Altın",miktar:5,alis:2800,fiyat:3050,tarih:ymd(T0)},
+  {_id:id(),tur:"yatirim",ad:"Dolar",tip:"Döviz",miktar:300,alis:44.5,fiyat:50.4,tarih:ymd(T0)},
+  {_id:id(),tur:"hedef",ad:"Erasmus",hedef:50000,birikim:18500,tarih:"2027-03-15"},
   {_id:id(),tur:"dogumgunu",ad:"Zeynep",ay:b2.getMonth()+1,gun:b2.getDate(),butce:750,alindi:null}];
   const ex=[["Kahve",120,"Yemek/Kafe"],["Market",850,"Market"],["Taksi",310,"Ulaşım"],["Öğle yemeği",420,"Yemek/Kafe"],["Kitap",380,"Eğitim"],["Market",640,"Market"],["Sinema",300,"Eğlence"]];
   for(let k=0;k<10;k++){const[e,a,c]=ex[k%ex.length];const d=day(k);out.push({_id:id(),tur:"harcama",tutar:a+(k*37)%200,aciklama:e,kategori:c,odeme:k%2?"Garanti kredi kartı":"Nakit",tarih:d,ay:d.slice(0,7),zaman:k})}
