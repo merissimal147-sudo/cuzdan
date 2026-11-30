@@ -17,9 +17,9 @@
 /* VOICE: sakin, net, cebinde taşıdığın kişisel bir cüzdan
    IDEA: cüzdanın içindeki ödeme takvimi: sıradaki ödeme her zaman en üstte
    PICTURE: toz pembe bantta "bu ay kalan" rakamı ve sıradaki ödemenin geri sayımı
-   COLOUR and TYPE: toz pembe bant #f2c4d0, gül vurgusu #b4537a, koyu bordo mürekkep, uyarı kırmızısı; Space Grotesk + Inter
+   COLOUR and TYPE: renkler arka plandaki tablodan otomatik çıkarılır, uyarı kırmızısı; Space Grotesk + Inter
    LAYOUT: üst bant + sekmeler; telefonda tek kolon */
-:root{color-scheme:light dark;--bg:light-dark(#fffafb,#140b0f);--ink:light-dark(#1f1018,#f6eaef);--mute:light-dark(#6e5a63,#b9a2ad);--line:light-dark(#f0dfe5,#33202a);--rose:light-dark(#b4537a,#e79ab4);--mist:light-dark(#fbeaf0,#2a1620);--hero:light-dark(#f2c4d0,#3a1e29);--heroInk:light-dark(#3d1626,#fbe3eb);--box:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.25));--card:light-dark(#ffffff,#1c1016);--glass:light-dark(rgba(255,255,255,.78),rgba(28,16,22,.84));--heroGlass:light-dark(rgba(242,196,208,.62),rgba(58,30,41,.82));--red:light-dark(#c4321f,#ff7a66);--redbg:light-dark(#fdecea,#2a1210);--amber:light-dark(#9a5b00,#ffc163);--amberbg:light-dark(#fff4e0,#2a1d08)}
+:root{color-scheme:light dark;--bg:light-dark(hsl(var(--h) 30% 98.5%),hsl(var(--h) 25% 6%));--ink:light-dark(hsl(var(--h) 30% 10%),hsl(var(--h) 20% 94%));--mute:light-dark(hsl(var(--h) 10% 38%),hsl(var(--h) 12% 70%));--line:light-dark(hsl(var(--h) 25% 88%),hsl(var(--h) 20% 20%));--h:340;--s:45%;--rose:light-dark(hsl(var(--h) var(--s) 34%),hsl(var(--h) var(--s) 72%));--mist:light-dark(hsl(var(--h) var(--s) 94%),hsl(var(--h) 30% 14%));--hero:light-dark(hsl(var(--h) var(--s) 85%),hsl(var(--h) 30% 18%));--heroInk:light-dark(hsl(var(--h) 50% 14%),hsl(var(--h) 40% 93%));--box:light-dark(rgba(255,255,255,.5),rgba(0,0,0,.25));--card:light-dark(#ffffff,#1c1016);--glass:light-dark(hsl(var(--h) 30% 99% / .8),hsl(var(--h) 25% 10% / .84));--heroGlass:light-dark(hsl(var(--h) var(--s) 86% / .62),hsl(var(--h) 30% 16% / .82));--red:light-dark(#c4321f,#ff7a66);--redbg:light-dark(#fdecea,#2a1210);--amber:light-dark(#9a5b00,#ffc163);--amberbg:light-dark(#fff4e0,#2a1d08)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -65,7 +65,7 @@ input,select{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border
 .steps{margin:0;padding-left:20px}.steps li{margin-bottom:6px}
 [hidden]{display:none!important}
 /* telefon görünümü */
-html{background:light-dark(#f6dbe3,#0b0609)}
+html{background:light-dark(hsl(var(--h) 30% 90%),#0b0609)}
 body{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom));box-shadow:0 0 0 1px var(--line)}
 @media(min-width:600px){body{margin:24px auto;min-height:calc(100vh - 48px);border-radius:32px;overflow:hidden;box-shadow:0 20px 60px rgba(120,40,70,.25),0 0 0 10px light-dark(#1f1018,#2a1620)}}
 .band{padding:18px 18px}
@@ -77,8 +77,8 @@ h1{font-size:30px}
 .tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
 .tabbar button{border:0;background:none;min-height:56px;padding:4px 0;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mute);border-radius:12px}
 .tabbar button[aria-selected=true]{color:var(--rose);background:var(--mist)}
-.fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:max(16px,calc(50% - 204px));width:58px;height:58px;border-radius:999px;border:0;background:var(--rose);color:light-dark(#fff,#1f1018);font-size:32px;line-height:1;box-shadow:0 8px 20px rgba(180,83,122,.4);z-index:21}
-@media(min-width:600px){.tabbar{bottom:24px;border-radius:0 0 32px 32px;max-width:440px}.tabbar::after{content:"";position:absolute;left:-12px;right:-12px;top:100%;height:30px;background:light-dark(#f6dbe3,#0b0609)}.fab{bottom:108px}}
+.fab{position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));right:max(16px,calc(50% - 204px));width:58px;height:58px;border-radius:999px;border:0;background:var(--rose);color:light-dark(#fff,#1f1018);font-size:32px;line-height:1;box-shadow:0 8px 20px hsl(var(--h) var(--s) 34% / .4);z-index:21}
+@media(min-width:600px){.tabbar{bottom:24px;border-radius:0 0 32px 32px;max-width:440px}.tabbar::after{content:"";position:absolute;left:-12px;right:-12px;top:100%;height:30px;background:light-dark(hsl(var(--h) 30% 90%),#0b0609)}.fab{bottom:108px}}
 
 /* Monet arka planı: soluk */
 body{background:var(--bg)}
@@ -90,7 +90,7 @@ body{background:var(--bg)}
 header.band{background:light-dark(rgba(255,250,251,.6),rgba(20,11,15,.6))}
 @media(min-width:600px){.paint{top:24px;bottom:24px;border-radius:32px}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
-.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--rose);color:light-dark(#fff,#1f1018);font:600 clamp(26px,6vw,40px)/1.1 'Space Grotesk',sans-serif;padding:18px 28px;border-radius:18px;z-index:51;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px rgba(180,83,122,.35)}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--rose);color:light-dark(#fff,#1f1018);font:600 clamp(26px,6vw,40px)/1.1 'Space Grotesk',sans-serif;padding:18px 28px;border-radius:18px;z-index:51;pointer-events:none;white-space:nowrap;box-shadow:0 10px 30px hsl(var(--h) var(--s) 34% / .35)}
 @media(prefers-reduced-motion:no-preference){.toast{animation:pop 2.6s ease forwards}@keyframes pop{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}}
 @media(max-width:720px){.hero .wrap,.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}.sum{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
@@ -336,7 +336,7 @@ function celebrate(amount){
   if(reduce)return;
   const c=document.createElement("canvas");c.className="confetti";document.body.appendChild(c);
   const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext("2d");
-  const cols=["#f2c4d0","#e79ab4","#b4537a","#ffd6e2","#f7e1a8","#ffffff","#d4af37"];
+  const hv=getComputedStyle(document.documentElement).getPropertyValue("--h").trim()||"340";const cols=[`hsl(${hv} 55% 80%)`,`hsl(${hv} 50% 65%)`,`hsl(${hv} 50% 38%)`,`hsl(${(+hv+40)%360} 60% 75%)`,"#f7e1a8","#ffffff","#d4af37"];
   const P=Array.from({length:140},()=>({x:Math.random()*W,y:-20-Math.random()*H*.4,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,r:3+Math.random()*4,a:Math.random()*6.28,va:(Math.random()-.5)*.3,c:cols[Math.random()*cols.length|0],s:Math.random()<.5}));
   const t0=performance.now();
   (function f(t){const k=(t-t0)/2400;x.clearRect(0,0,W,H);x.globalAlpha=Math.max(0,1-Math.max(0,k-.6)/.4);
@@ -409,7 +409,17 @@ $("bkFile").addEventListener("change",async()=>{const f=$("bkFile").files[0];if(
   catch(e){$("bkMsg").textContent="Bu dosya bir Cüzdan yedeği değil.";$("bkMsg").className="msg err"}
   $("bkFile").value=""});
 const BGS=["bg1.jpg"];
-$("paint").style.backgroundImage="url("+BGS[Math.floor(Math.random()*BGS.length)]+")";
+{const src=BGS[Math.floor(Math.random()*BGS.length)];$("paint").style.backgroundImage="url("+src+")";
+ /* kutuların rengi tablonun renklerine uysun */
+ const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=48;const x=c.getContext("2d");x.drawImage(im,0,0,48,48);
+   const d=x.getImageData(0,0,48,48).data;let sx=0,sy=0,ws=0,st=0;
+   for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dl=mx-mn;if(dl<.08||l<.15||l>.92)continue;
+     const s=dl/(1-Math.abs(2*l-1));let hh=mx===r?((g-b)/dl)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;hh*=60;if(hh<0)hh+=360;
+     const w=s*s;sx+=Math.cos(hh*Math.PI/180)*w;sy+=Math.sin(hh*Math.PI/180)*w;ws+=w;st+=s}
+   if(ws>0){let hue=Math.atan2(sy,sx)*180/Math.PI;if(hue<0)hue+=360;const sat=Math.round(Math.min(55,Math.max(25,st/(d.length/4)*70)));
+     document.documentElement.style.setProperty("--h",Math.round(hue));document.documentElement.style.setProperty("--s",sat+"%");
+     const m=document.querySelector('meta[name=theme-color]');if(m)m.content="hsl("+Math.round(hue)+" "+sat+"% 34%)";}}catch(e){}};
+ im.src=src;}
 render();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
