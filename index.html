@@ -282,11 +282,12 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
         <div class="row2"><label>Türü<select id="ivType"><option>Altın</option><option>Döviz</option><option>Hisse / fon</option><option>Diğer</option></select></label>
         <label>Adı<input id="ivName" maxlength="40" placeholder="Örn. Gram altın"></label></div>
         <div class="row2"><label>Miktar<input id="ivQty" inputmode="decimal" placeholder="Örn. 5"></label><label>Alış fiyatı (1 adet, TL)<input id="ivBuy" inputmode="decimal" placeholder="Bilmiyorsan boş bırak"></label></div>
-        <label>Bugünkü fiyatı (1 adet, TL)<input id="ivNow" inputmode="decimal" placeholder="Örn. 3.050"></label>
+        <label>Fiyatı otomatik güncellensin mi?<select id="ivOto"><option value="">Hayır, ben yazarım</option><option value="gram">Evet: gram altın (24 ayar)</option><option value="usd">Evet: dolar</option><option value="eur">Evet: euro</option></select></label>
+        <label id="ivNowL">Bugünkü fiyatı (1 adet, TL)<input id="ivNow" inputmode="decimal" placeholder="Örn. 3.050"></label>
         <button class="primary" type="submit">Yatırımı ekle</button>
         <div class="msg" id="ivMsg" role="status"></div>
       </form>
-      <p class="note">Fiyatları sen yazıyorsun. Arada bir "Fiyat" butonuyla güncelle, değer ve kâr/zarar kendiliğinden hesaplanır.</p>
+      <p class="note">Otomatik seçtiğin altın, dolar ve euro fiyatları uygulamayı her gün ilk açtığında internetten güncellenir. Altın fiyatı ons fiyatı ve dolar kurundan hesaplanır, kuyumcu fiyatından biraz farklı olabilir. Diğerlerini "Fiyat" butonuyla sen güncellersin. Kur verisi: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>, altın: gold-api.com.</p>
     </div>
     <div class="card">
       <h2>Birikim hedeflerim</h2>
@@ -405,7 +406,7 @@ function renderInv(){
   let tot=0,cost=0,hasCost=false;
   $("invList").innerHTML=inv.length?inv.map(v=>{const val=(+v.miktar||0)*(+v.fiyat||0);tot+=val;let pl="";
     if(v.alis){const c=(+v.miktar||0)*(+v.alis);cost+=c;hasCost=true;const d=val-c,p=c?d/c*100:0;pl=`<span class="tag ${d>=0?"up":"down"}">${d>=0?"+":""}${esc(fmt(Math.round(d)))} (${d>=0?"+":""}${p.toFixed(1)}%)</span>`}
-    return `<li><div><div class="d">${esc(v.ad)} <span class="tag">${esc(v.tip)}</span></div><div class="s">${esc(new Intl.NumberFormat("tr-TR").format(+v.miktar||0))} adet · 1 adet ${esc(fmt(+v.fiyat||0))}${v.tarih?" ("+esc(v.tarih.split("-").reverse().slice(0,2).join("."))+")":""}</div><div class="s">${pl}</div>
+    return `<li><div><div class="d">${esc(v.ad)} <span class="tag">${esc(v.tip)}</span></div><div class="s">${esc(new Intl.NumberFormat("tr-TR").format(+v.miktar||0))} adet · 1 adet ${v.oto?"~":""}${esc(fmt(+v.fiyat||0))}${v.tarih?" ("+esc(v.tarih.split("-").reverse().slice(0,2).join("."))+(v.oto&&v.saat?" "+esc(v.saat):"")+")":""}${v.oto?" · otomatik":""}</div><div class="s">${pl}</div>
       <div class="ek" hidden><input inputmode="decimal" placeholder="Bugünkü fiyat (1 adet)" aria-label="Bugünkü fiyat"><button class="sm" data-invsave="${esc(v._id)}">Kaydet</button></div></div>
       <div class="a">${esc(fmt(Math.round(val)))}</div><div style="display:grid;gap:6px"><button class="sm" data-ektoggle="1">Fiyat</button><button class="sm" data-edit="${esc(v._id)}">Düzenle</button><button class="sm" data-del="${esc(v._id)}">Sil</button></div></li>`}).join(""):`<li class="empty" style="display:block">Henüz yatırım yok. Örn. "Gram altın, 5 adet".</li>`;
   $("invTotal").textContent=fmt(Math.round(tot));
@@ -556,9 +557,31 @@ $("fHs").addEventListener("submit",async e=>{e.preventDefault();const n=$("hsNam
   if(tp==="Kredi kartı"){if(!(k>=1&&k<=31&&s>=1&&s<=31)){m.textContent="Kredi kartı için kesim ve son ödeme gününü yaz.";m.className="msg err";return}
     d.kesim=k;d.son=s;const y=T0.getFullYear(),mo=T0.getMonth();d.odenen=dueIn(y,mo,s)<T0?ymKey(y,mo):ymKey(y,mo-1);d.ekstre=null}
   if(await add(d,"hsMsg",n+" eklendi.")){for(const id of ["hsName","hsWho","hsCut","hsDue"])$(id).value="";}});
-$("fInv").addEventListener("submit",async e=>{e.preventDefault();const n=$("ivName").value.trim(),q=num($("ivQty").value),nw=num($("ivNow").value),by=$("ivBuy").value.trim()===""?null:num($("ivBuy").value),m=$("ivMsg");
+$("ivOto").addEventListener("change",()=>{const o=$("ivOto").value;$("ivNowL").hidden=!!o;
+  if(o){$("ivType").value=o==="gram"?"Altın":"Döviz";if(!$("ivName").value)$("ivName").value=o==="gram"?"Gram altın":o==="usd"?"Dolar":"Euro";}});
+$("fInv").addEventListener("submit",async e=>{e.preventDefault();const oto=$("ivOto").value||null,n=$("ivName").value.trim(),q=num($("ivQty").value),by=$("ivBuy").value.trim()===""?null:num($("ivBuy").value),m=$("ivMsg");
+  let nw=num($("ivNow").value);
+  if(oto){const pr=await getPrices(true);nw=pr&&pr[oto];if(!(nw>0)){m.textContent="Fiyat şu an internetten alınamadı. Bağlantını kontrol et ya da fiyatı kendin yaz.";m.className="msg err";return}}
   if(!n||!(q>0)||!(nw>0)||(by!==null&&!(by>0))){m.textContent="Adı, miktarı ve bugünkü fiyatı yaz.";m.className="msg err";return}
-  if(await add({tur:"yatirim",ad:n.slice(0,40),tip:$("ivType").value,miktar:q,alis:by,fiyat:nw,tarih:ymd(T0)},"ivMsg",n+" eklendi.")){for(const id of ["ivName","ivQty","ivBuy","ivNow"])$(id).value="";}});
+  if(await add({tur:"yatirim",ad:n.slice(0,40),tip:$("ivType").value,miktar:q,alis:by,fiyat:Math.round(nw*100)/100,tarih:ymd(T0),oto},"ivMsg",n+" eklendi.")){for(const id of ["ivName","ivQty","ivBuy","ivNow"])$(id).value="";$("ivOto").value="";$("ivNowL").hidden=false;}});
+/* otomatik fiyat: günde bir kez, uygulama açılınca (ücretsiz kaynaklar) */
+const PKEY="cuzdan-fiyat";
+async function getPrices(force){
+  let c=null;try{c=JSON.parse(lsGet(PKEY)||"null")}catch(e){}
+  if(c&&c.tarih===ymd(T0)&&!force)return c;
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),8000);
+    const [fx,au]=await Promise.all([fetch("https://open.er-api.com/v6/latest/USD",{signal:ac.signal}).then(r=>r.json()),fetch("https://api.gold-api.com/price/XAU",{signal:ac.signal}).then(r=>r.json())]);
+    const usd=+fx.rates.TRY,eur=usd/ +fx.rates.EUR,gram=(+au.price)/31.1035*usd;
+    if(!(usd>0&&eur>0&&gram>0))throw 0;
+    c={tarih:ymd(T0),saat:new Date().toTimeString().slice(0,5),usd:Math.round(usd*100)/100,eur:Math.round(eur*100)/100,gram:Math.round(gram*100)/100};lsSet(PKEY,JSON.stringify(c));return c;
+  }catch(e){return c}}
+async function refreshAuto(force){
+  const autos=items.filter(i=>i.tur==="yatirim"&&i.oto);if(!autos.length)return;
+  if(!force&&autos.every(i=>i.tarih===ymd(T0)))return;
+  const pr=await getPrices(force);if(!pr||pr.tarih!==ymd(T0))return;
+  for(const i of autos){const p=pr[i.oto];if(p>0){i.fiyat=p;i.tarih=pr.tarih;i.saat=pr.saat}}
+  persist();render();}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshAuto(false)});
 $("fGoal").addEventListener("submit",async e=>{e.preventDefault();const n=$("glName").value.trim(),t=num($("glAmt").value),d=$("glDate").value||null,m=$("glMsg");
   if(!n||!(t>0)){m.textContent="Hedefin adını ve tutarını yaz.";m.className="msg err";return}
   if(await add({tur:"hedef",ad:n.slice(0,40),hedef:Math.round(t*100)/100,birikim:0,tarih:d},"glMsg",n+" hedefi eklendi.")){for(const id of ["glName","glAmt","glDate"])$(id).value="";}});
@@ -628,7 +651,7 @@ function seed(){const day=k=>{const x=new Date(T0);x.setDate(x.getDate()-k);retu
    - KEY hiçbir sürümde değişmez. Yeni alanlar eklenince eski kayıtlar MIGRATIONS ile güncellenir, asla silinmez.
    - Okunamayan veri üstüne yazılmaz; önce ayrı bir anahtara kopyalanır.
    - Her yeni uygulama sürümü ilk açıldığında verinin bir kopyası saklanır (son 3 sürüm). */
-const APP_VERSION=21,DATA_VERSION=1;
+const APP_VERSION=22,DATA_VERSION=1;
 let blocked=false;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
@@ -710,7 +733,7 @@ const F={
  tahmini:[["ad","Ne yapacaksın?","text"],["tutar","Tahmini tutar (TL)","num"],["tarih","Tarih","date"]],
  dogumgunu:[["ad","Kimin?","text"],["_bd","Doğum günü","date"],["butce","Hediye bütçesi (TL)","numo"]],
  hesap:[["ad","Adı","text"],["kim","Kimin?","texto"],["kesim","Hesap kesim günü (kredi kartı)","dayo"],["son","Son ödeme günü (kredi kartı)","dayo"]],
- yatirim:[["ad","Adı","text"],["miktar","Miktar","num"],["alis","Alış fiyatı (1 adet, boş bırakılabilir)","numo"],["fiyat","Bugünkü fiyatı (1 adet)","num"]],
+ yatirim:[["ad","Adı","text"],["oto","Otomatik fiyat (gram / usd / eur, boş = elle)","selo",()=>["gram","usd","eur"]],["miktar","Miktar","num"],["alis","Alış fiyatı (1 adet, boş bırakılabilir)","numo"],["fiyat","Bugünkü fiyatı (1 adet)","num"]],
  hedef:[["ad","Hedef","text"],["hedef","Hedef tutar (TL)","num"],["birikim","Biriken (TL)","numo"],["tarih","Ne zamana? (boş bırakılabilir)","dateo"]]
 };
 let editing=null;
@@ -740,6 +763,7 @@ $("shForm").addEventListener("submit",async e=>{e.preventDefault();if(!editing)r
     for(const x of items){if(x.odeme===it.ad)x.odeme=u.ad;if(x.hesap===it.ad)x.hesap=u.ad}}
   try{await col.doc(it._id).update(u);closeEdit()}catch(err){m.textContent="Kaydedilemedi, tekrar dene.";m.className="msg err"}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b){e.preventDefault();openEdit(b.dataset.edit)}});
+refreshAuto(false);
 render();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 }
