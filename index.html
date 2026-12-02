@@ -165,7 +165,7 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
   <div id="status" class="note" style="margin:0 0 12px">Yükleniyor…</div>
 
   <section data-p="ozet">
-    <div id="bkRemind" class="alert pink" hidden>Kayıtların sadece bu telefonda duruyor. Ayda bir yedek almayı unutma. <button class="sm" type="button" data-t="duzen" data-focus="bkSave" style="margin-left:6px">Yedek al</button></div><div id="alert" class="alert" hidden></div><div id="warnEnd" class="alert" hidden></div><div id="warnSlow" class="alert slow" hidden></div><div id="remind" class="alert pink" hidden></div>
+    <div id="safariNote" class="alert slow" hidden>Şu an Safari'den açtın. iPhone'da ana ekrandaki Cüzdan ayrı bir defter tutar; kayıtlarını hep aynı yerden gir. Ana ekrandan kullanman önerilir.</div><div id="bkRemind" class="alert pink" hidden>Kayıtların sadece bu telefonda duruyor. Ayda bir yedek almayı unutma. <button class="sm" type="button" data-t="duzen" data-focus="bkSave" style="margin-left:6px">Yedek al</button></div><div id="alert" class="alert" hidden></div><div id="warnEnd" class="alert" hidden></div><div id="warnSlow" class="alert slow" hidden></div><div id="remind" class="alert pink" hidden></div>
     <div class="card"><h2>Yaklaşan ödemeler</h2><ul class="list" id="upcoming"></ul>
     <div class="note">Bir ödemeyi yapınca "Ödendi"ye bas. Taksitli ödemelerde kalan taksit bir azalır.</div></div>
   </section>
@@ -234,8 +234,8 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
     <div class="card"><h2>Düzenli ödemeler</h2><ul class="list" id="fxList"></ul>
       <h2 style="margin-top:24px">Gelirler</h2><ul class="list" id="inList"></ul></div>
     <div class="card"><h2>Yedek</h2>
-      <p class="note" style="margin-top:-6px">Kayıtların bu telefonda duruyor. Telefon değiştirirsen ya da tarayıcı verilerini silersen kaybolmasın diye ayda bir yedek al.</p>
-      <div class="row2"><button id="bkSave">Yedeği indir</button><button id="bkLoad">Yedeği yükle</button></div>
+      <p class="note" style="margin-top:-6px">Kayıtların bu telefonda duruyor. Telefon değiştirirsen ya da tarayıcı verilerini silersen kaybolmasın diye ayda bir yedek al. Yedeği eklemek mevcut kayıtları silmez, sadece eksikleri ekler.</p>
+      <div class="row2"><button id="bkSave">Yedeği indir</button><button id="bkLoad">Yedeği ekle</button></div>
       <input type="file" id="bkFile" accept=".json,application/json" hidden>
       <div class="msg" id="bkMsg" role="status"></div></div>
   </div></section>
@@ -592,7 +592,7 @@ function seed(){const day=k=>{const x=new Date(T0);x.setDate(x.getDate()-k);retu
    - KEY hiçbir sürümde değişmez. Yeni alanlar eklenince eski kayıtlar MIGRATIONS ile güncellenir, asla silinmez.
    - Okunamayan veri üstüne yazılmaz; önce ayrı bir anahtara kopyalanır.
    - Her yeni uygulama sürümü ilk açıldığında verinin bir kopyası saklanır (son 3 sürüm). */
-const APP_VERSION=16,DATA_VERSION=1;
+const APP_VERSION=17,DATA_VERSION=1;
 let blocked=false;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
@@ -620,6 +620,8 @@ const docRef=i=>({update:async u=>{const x=items.find(y=>y._id===i);if(x)Object.
 col={add:async d=>{const i=newId();items.push(Object.assign({_id:i},d));if(!persist())throw {code:"quota_exceeded"};render();return docRef(i)},doc:docRef};
 items=load();
 if(blocked){$("status").hidden=false;$("status").textContent="Kayıtların okunamadı ama silinmedi, bir kopyası saklandı. Lütfen uygulamayı yapan kişiye haber ver.";}
+{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),standalone=window.navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+ if(ios&&!standalone&&!TEST)$("safariNote").hidden=false;}
 /* yedek hatırlatma: 30 günde bir */
 {const lastBk=+(lsGet(KEY+"-sonyedek")||0),first=+(lsGet(KEY+"-ilk")||0);if(!first)lsSet(KEY+"-ilk",String(Date.now()));
  const since=Date.now()-Math.max(lastBk,first||Date.now());
@@ -636,7 +638,11 @@ $("bkSave").addEventListener("click",()=>{const b=new Blob([JSON.stringify({uygu
 $("bkLoad").addEventListener("click",()=>$("bkFile").click());
 $("bkFile").addEventListener("change",async()=>{const f=$("bkFile").files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());const k=Array.isArray(d)?d:d.kayitlar;if(!Array.isArray(k))throw 0;
-    lsSet(KEY+"-yuklemeoncesi",JSON.stringify(items));blocked=false;items=k.filter(x=>x&&typeof x==="object"&&x._id&&x.tur);persist();render();$("bkMsg").textContent=items.length+" kayıt yüklendi.";$("bkMsg").className="msg"}
+    lsSet(KEY+"-yuklemeoncesi",JSON.stringify(items));blocked=false;
+    /* birleştir: var olan kayıtlar kalır, yedekteki yeni kayıtlar eklenir; hiçbir şey silinmez */
+    const have=new Set(items.map(x=>x._id));let added=0;
+    for(const x of k)if(x&&typeof x==="object"&&x._id&&x.tur&&!have.has(x._id)){items.push(x);have.add(x._id);added++}
+    persist();render();$("bkMsg").textContent=added?added+" yeni kayıt eklendi. Mevcut kayıtların olduğu gibi duruyor.":"Bu yedekteki kayıtların hepsi zaten burada.";$("bkMsg").className="msg"}
   catch(e){$("bkMsg").textContent="Bu dosya bir Cüzdan yedeği değil.";$("bkMsg").className="msg err"}
   $("bkFile").value=""});
 const BGS=["bg1.jpg","bg2.jpg","bg3.jpg","bg4.jpg","bg5.jpg","bg6.jpg","bg7.jpg","bg8.jpg","bg9.jpg","bg10.jpg","bg11.jpg","bg12.jpg","bg13.jpg"];
