@@ -224,8 +224,10 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
       </form>
       <h2 style="margin-top:28px">Gelir ekle</h2>
       <form id="fInc" autocomplete="off">
+        <div class="chips" id="inKind" role="radiogroup" aria-label="Gelir türü"><button type="button" data-k="ay" aria-pressed="true">Her ay gelir</button><button type="button" data-k="tek" aria-pressed="false">Tek seferlik</button></div>
         <label>Adı<input id="inName" maxlength="40" placeholder="Örn. burs"></label>
-        <div class="row2"><label>Aylık tutar (TL)<input id="inAmt" inputmode="decimal" placeholder="0"></label><label>Yattığı gün<input id="inDay" type="number" min="1" max="31" placeholder="10"></label></div>
+        <div class="row2"><label><span id="inAmtL">Aylık tutar (TL)</span><input id="inAmt" inputmode="decimal" placeholder="0"></label>
+        <label id="inDayL">Yattığı gün<input id="inDay" type="number" min="1" max="31" placeholder="10"></label><label id="inDateL" hidden>Tarih<input id="inDate" type="date"></label></div>
         <label>Hangi hesaba yatıyor?<select id="inAcc" class="accSel"></select></label>
         <button class="primary" type="submit">Geliri ekle</button>
         <div class="msg" id="inMsg" role="status"></div>
@@ -412,7 +414,8 @@ function render(){
   const cards=accs.filter(a=>a.tip==="Kredi kartı"&&a.son&&a.kesim).map(a=>({a,c:cardInfo(a)}));
   const bds=items.filter(i=>i.tur==="dogumgunu").map(b=>({b,d:nextBd(b)})).sort((x,y)=>x.d-y.d);
   const activeFx=fx.filter(p=>p.kalan==null||p.kalan>0||p.son===curYM);
-  const sIn=inc.reduce((s,i)=>s+(+i.tutar||0),0),sFix=activeFx.reduce((s,i)=>s+(+i.tutar||0),0),sSp=sp.reduce((s,i)=>s+(+i.tutar||0),0);
+  const once=items.filter(i=>i.tur==="gelirtek"&&i.ay===curYM);
+  const sIn=inc.reduce((s,i)=>s+(+i.tutar||0),0)+once.reduce((s,i)=>s+(+i.tutar||0),0),sFix=activeFx.reduce((s,i)=>s+(+i.tutar||0),0),sSp=sp.reduce((s,i)=>s+(+i.tutar||0),0);
   $("monthLbl").textContent=AY[T0.getMonth()]+" ayında kalan";
   const estMonth=est.filter(e=>(e.tarih||"").slice(0,7)===curYM).reduce((s,e)=>s+(+e.tutar||0),0)+bds.filter(x=>ymd(x.d).slice(0,7)===curYM).reduce((s,x)=>s+(+x.b.butce||0),0);
   $("left").textContent=fmt(sIn-sFix-sSp-estMonth);
@@ -474,6 +477,8 @@ function render(){
     return `<div class="r-row"><span class="hand">${esc(+d[2])}</span><span class="hand">${esc(i.aciklama||i.kategori)}</span><span class="hand">${esc(new Intl.NumberFormat("tr-TR",{maximumFractionDigits:2}).format(+i.tutar||0))}</span><button class="r-x" data-del="${esc(i._id)}" aria-label="Sil">×</button></div>`}).join(""):`<div class="r-row"><span></span><span class="hand" style="opacity:.6">Henüz harcama yok</span><span></span><span></span></div>`;
   $("fxList").innerHTML=fx.length?fx.map(p=>`<li><div><div class="d">${esc(p.ad)}</div><div class="s">Ayın ${esc(p.gun)}. günü${p.kalan!=null?" · "+esc(p.kalan)+" taksit kaldı":" · sürekli"}${p.hesap?" · "+esc(p.hesap)+"'tan":""}</div></div><div class="a">${esc(fmt(+p.tutar||0))}</div><button class="sm" data-del="${esc(p._id)}">Sil</button></li>`).join(""):`<li class="empty" style="display:block">Henüz yok.</li>`;
   $("inList").innerHTML=inc.length?inc.map(p=>`<li><div><div class="d">${esc(p.ad)}</div><div class="s">Ayın ${esc(p.gun)}. günü${p.hesap?" · "+esc(p.hesap)+"'a yatıyor":""}</div></div><div class="a">${esc(fmt(+p.tutar||0))}</div><button class="sm" data-del="${esc(p._id)}">Sil</button></li>`).join(""):`<li class="empty" style="display:block">Henüz yok.</li>`;
+  if(once.length&&!inc.length)$("inList").innerHTML="";
+  if(once.length)$("inList").insertAdjacentHTML("beforeend",once.slice().sort((a,b)=>(b.tarih||"").localeCompare(a.tarih||"")).map(p=>{const d=(p.tarih||"").split("-");return `<li><div><div class="d">${esc(p.ad)} <span class="tag">tek seferlik</span></div><div class="s">${esc(d[2]+"."+d[1])}${p.hesap?" · "+esc(p.hesap)+"'a yattı":""}</div></div><div class="a">${esc(fmt(+p.tutar||0))}</div><button class="sm" data-del="${esc(p._id)}">Sil</button></li>`}).join(""));
   renderInv();
   const bdLinks=bds.map(({b,d})=>{const e=new Date(d);e.setDate(e.getDate()+1);const f=x=>ymd(x).replace(/-/g,"");
     const url="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(gen(b.ad)+" doğum günü – hediye")+"&dates="+f(d)+"/"+f(e)+"&recur="+encodeURIComponent("RRULE:FREQ=YEARLY");
@@ -537,7 +542,15 @@ $("fInv").addEventListener("submit",async e=>{e.preventDefault();const n=$("ivNa
 $("fGoal").addEventListener("submit",async e=>{e.preventDefault();const n=$("glName").value.trim(),t=num($("glAmt").value),d=$("glDate").value||null,m=$("glMsg");
   if(!n||!(t>0)){m.textContent="Hedefin adını ve tutarını yaz.";m.className="msg err";return}
   if(await add({tur:"hedef",ad:n.slice(0,40),hedef:Math.round(t*100)/100,birikim:0,tarih:d},"glMsg",n+" hedefi eklendi.")){for(const id of ["glName","glAmt","glDate"])$(id).value="";}});
-$("fInc").addEventListener("submit",async e=>{e.preventDefault();const t=num($("inAmt").value),g=parseInt($("inDay").value,10),n=$("inName").value.trim();
+let inKind="ay";$("inDate").value=ymd(T0);
+$("inKind").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;inKind=b.dataset.k;for(const x of $("inKind").children)x.setAttribute("aria-pressed",x===b);
+  const tek=inKind==="tek";$("inDayL").hidden=tek;$("inDateL").hidden=!tek;$("inAmtL").textContent=tek?"Tutar (TL)":"Aylık tutar (TL)";$("inName").placeholder=tek?"Örn. bayram harçlığı":"Örn. burs";});
+$("fInc").addEventListener("submit",async e=>{e.preventDefault();
+  if(inKind==="tek"){const t=num($("inAmt").value),n=$("inName").value.trim(),d=$("inDate").value||ymd(T0);
+    if(!n||!(t>0)){$("inMsg").textContent="Adı ve tutarı yaz.";$("inMsg").className="msg err";return}
+    if(await add({tur:"gelirtek",ad:n.slice(0,40),tutar:Math.round(t*100)/100,tarih:d,ay:d.slice(0,7),hesap:$("inAcc").value||null},"inMsg",n+" eklendi.")){celebrate(t);$("inName").value="";$("inAmt").value="";}
+    return}
+  const t=num($("inAmt").value),g=parseInt($("inDay").value,10),n=$("inName").value.trim();
   if(!n||!(t>0)||!(g>=1&&g<=31)){$("inMsg").textContent="Adı, tutarı ve 1–31 arası bir gün yaz.";$("inMsg").className="msg err";return}
   if(await add({tur:"gelir",ad:n.slice(0,40),tutar:Math.round(t*100)/100,gun:g,hesap:$("inAcc").value||null},"inMsg",n+" eklendi.")){celebrate(t);$("inName").value="";$("inAmt").value="";$("inDay").value="";}});
 
@@ -592,7 +605,7 @@ function seed(){const day=k=>{const x=new Date(T0);x.setDate(x.getDate()-k);retu
    - KEY hiçbir sürümde değişmez. Yeni alanlar eklenince eski kayıtlar MIGRATIONS ile güncellenir, asla silinmez.
    - Okunamayan veri üstüne yazılmaz; önce ayrı bir anahtara kopyalanır.
    - Her yeni uygulama sürümü ilk açıldığında verinin bir kopyası saklanır (son 3 sürüm). */
-const APP_VERSION=17,DATA_VERSION=1;
+const APP_VERSION=18,DATA_VERSION=1;
 let blocked=false;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
