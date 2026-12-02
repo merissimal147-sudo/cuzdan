@@ -177,6 +177,8 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
         <label>Ne aldın?<input id="spDesc" maxlength="80" placeholder="Örn. kahve"></label>
         <div><div class="lbl" style="color:var(--mute);font-size:14px;font-weight:500;margin-bottom:6px;opacity:1">Kategori</div><div class="chips" id="catChips"></div></div>
         <div class="row2"><label>Nereden ödedin?<select id="spPay"><option>Nakit</option></select></label><label>Tarih<input id="spDate" type="date"></label></div>
+        <label>Taksit<select id="spInst"><option value="1">Peşin</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>9</option><option>10</option><option>12</option></select></label>
+        <div class="note" id="spInstNote" style="margin-top:-6px" hidden></div>
         <button class="primary" type="submit">Kaydet</button>
         <div class="msg" id="spMsg" role="status"></div>
       </form>
@@ -515,8 +517,16 @@ async function add(data,msgEl,ok){
 }
 $("fSpend").addEventListener("submit",async e=>{e.preventDefault();const t=num($("spAmt").value);
   if(!(t>0)){$("spMsg").textContent="Geçerli bir tutar yaz.";$("spMsg").className="msg err";return}
-  const d=$("spDate").value||ymd(T0);
-  if(await add({tur:"harcama",tutar:Math.round(t*100)/100,aciklama:$("spDesc").value.trim().slice(0,80),kategori:cat,odeme:$("spPay").value,tarih:d,ay:d.slice(0,7)},"spMsg",fmt(t)+" kaydedildi.")){$("spAmt").value="";$("spDesc").value="";}});
+  const d=$("spDate").value||ymd(T0),n=+$("spInst").value||1,desc=$("spDesc").value.trim().slice(0,70);
+  if(n>1){ /* taksitli: her ay bir taksit, toplamı tam tutar */
+    const grup="g"+Date.now().toString(36),[y,m,g]=d.split("-").map(Number),per=Math.floor(t/n*100)/100;let ok=true;
+    for(let i=0;i<n&&ok;i++){const dd=ymd(dueIn(y,m-1+i,g)),amt=i===n-1?Math.round((t-per*(n-1))*100)/100:per;
+      ok=await add({tur:"harcama",tutar:amt,aciklama:(desc||cat)+" ("+(i+1)+"/"+n+")",kategori:cat,odeme:$("spPay").value,tarih:dd,ay:dd.slice(0,7),grup,taksit:i+1,taksitSayisi:n,toplam:Math.round(t*100)/100},"spMsg","")}
+    if(ok){$("spMsg").textContent=fmt(t)+", "+n+" taksit ("+fmt(per)+"/ay) olarak kaydedildi.";$("spMsg").className="msg";$("spAmt").value="";$("spDesc").value="";$("spInst").value="1";$("spInstNote").hidden=true}
+    return}
+  if(await add({tur:"harcama",tutar:Math.round(t*100)/100,aciklama:desc,kategori:cat,odeme:$("spPay").value,tarih:d,ay:d.slice(0,7)},"spMsg",fmt(t)+" kaydedildi.")){$("spAmt").value="";$("spDesc").value="";}});
+const instNote=()=>{const n=+$("spInst").value||1,t=num($("spAmt").value);$("spInstNote").hidden=n<2;if(n>1)$("spInstNote").textContent=(t>0?"Ayda "+fmt(Math.floor(t/n*100)/100)+", ":"")+n+" ay boyunca her ayın harcamasına eklenir.";};
+$("spInst").addEventListener("change",instNote);$("spAmt").addEventListener("input",instNote);
 $("fFix").addEventListener("submit",async e=>{e.preventDefault();const t=num($("fxAmt").value),g=parseInt($("fxDay").value,10),k=$("fxLeft").value===""?null:parseInt($("fxLeft").value,10),n=$("fxName").value.trim();
   if(!n||!(t>0)||!(g>=1&&g<=31)||(k!==null&&!(k>=1))){$("fxMsg").textContent="Adı, tutarı ve 1–31 arası bir gün yaz.";$("fxMsg").className="msg err";return}
   if(await add({tur:"odeme",ad:n.slice(0,40),tutar:Math.round(t*100)/100,gun:g,kalan:k,son:null,hesap:$("fxAcc").value||null},"fxMsg",n+" eklendi.")){$("fxName").value="";$("fxAmt").value="";$("fxDay").value="";$("fxLeft").value="";}});
@@ -577,7 +587,8 @@ document.addEventListener("click",async e=>{
     if(p.kalan!=null)upd.kalan=Math.max(0,p.kalan-1);
     try{await col.doc(p._id).update(upd)}catch(err){pd.disabled=false}}
   if(dl&&col){if(armed!==dl.dataset.del){armed=dl.dataset.del;const isX=dl.classList.contains("r-x");dl.textContent=isX?"sil?":"Emin misin?";setTimeout(()=>{if(armed===dl.dataset.del){armed=null;dl.textContent=isX?"×":"Sil"}},3000);return}
-    armed=null;dl.disabled=true;try{await col.doc(dl.dataset.del).delete()}catch(err){dl.disabled=false}}
+    armed=null;dl.disabled=true;const it=items.find(i=>i._id===dl.dataset.del);
+    try{if(it&&it.grup){for(const x of items.filter(i=>i.grup===it.grup))await col.doc(x._id).delete()}else await col.doc(dl.dataset.del).delete()}catch(err){dl.disabled=false}}
 });
 
 
@@ -605,7 +616,7 @@ function seed(){const day=k=>{const x=new Date(T0);x.setDate(x.getDate()-k);retu
    - KEY hiçbir sürümde değişmez. Yeni alanlar eklenince eski kayıtlar MIGRATIONS ile güncellenir, asla silinmez.
    - Okunamayan veri üstüne yazılmaz; önce ayrı bir anahtara kopyalanır.
    - Her yeni uygulama sürümü ilk açıldığında verinin bir kopyası saklanır (son 3 sürüm). */
-const APP_VERSION=18,DATA_VERSION=1;
+const APP_VERSION=19,DATA_VERSION=1;
 let blocked=false;
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
