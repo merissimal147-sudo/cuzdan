@@ -165,7 +165,7 @@ header.band{background:light-dark(hsl(var(--h) 30% 98% / .6),hsl(var(--h) 20% 6%
   <div id="status" class="note" style="margin:0 0 12px">Yükleniyor…</div>
 
   <section data-p="ozet">
-    <div id="alert" class="alert" hidden></div><div id="warnEnd" class="alert" hidden></div><div id="warnSlow" class="alert slow" hidden></div><div id="remind" class="alert pink" hidden></div>
+    <div id="bkRemind" class="alert pink" hidden>Kayıtların sadece bu telefonda duruyor. Ayda bir yedek almayı unutma. <button class="sm" type="button" data-t="duzen" data-focus="bkSave" style="margin-left:6px">Yedek al</button></div><div id="alert" class="alert" hidden></div><div id="warnEnd" class="alert" hidden></div><div id="warnSlow" class="alert slow" hidden></div><div id="remind" class="alert pink" hidden></div>
     <div class="card"><h2>Yaklaşan ödemeler</h2><ul class="list" id="upcoming"></ul>
     <div class="note">Bir ödemeyi yapınca "Ödendi"ye bas. Taksitli ödemelerde kalan taksit bir azalır.</div></div>
   </section>
@@ -588,12 +588,42 @@ function seed(){const day=k=>{const x=new Date(T0);x.setDate(x.getDate()-k);retu
   const ex=[["Kahve",120,"Yemek/Kafe"],["Market",850,"Market"],["Taksi",310,"Ulaşım"],["Öğle yemeği",420,"Yemek/Kafe"],["Kitap",380,"Eğitim"],["Market",640,"Market"],["Sinema",300,"Eğlence"]];
   for(let k=0;k<10;k++){const[e,a,c]=ex[k%ex.length];const d=day(k);out.push({_id:id(),tur:"harcama",tutar:a+(k*37)%200,aciklama:e,kategori:c,odeme:k%2?"Garanti kredi kartı":"Nakit",tarih:d,ay:d.slice(0,7),zaman:k})}
   return out}
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){return false}}
+/* VERİ GÜVENLİĞİ
+   - KEY hiçbir sürümde değişmez. Yeni alanlar eklenince eski kayıtlar MIGRATIONS ile güncellenir, asla silinmez.
+   - Okunamayan veri üstüne yazılmaz; önce ayrı bir anahtara kopyalanır.
+   - Her yeni uygulama sürümü ilk açıldığında verinin bir kopyası saklanır (son 3 sürüm). */
+const APP_VERSION=16,DATA_VERSION=1;
+let blocked=false;
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+const MIGRATIONS={/* örnek: 2:list=>list.map(i=>...) */};
+function load(){
+  const raw=lsGet(KEY);if(!raw)return [];
+  let list;try{list=JSON.parse(raw)}catch(e){list=null}
+  if(!Array.isArray(list)){lsSet(KEY+"-bozuk-"+Date.now(),raw);blocked=true;return []}
+  let v=+(lsGet(KEY+"-surum")||1);
+  while(v<DATA_VERSION){v++;if(MIGRATIONS[v]){try{list=MIGRATIONS[v](list)}catch(e){lsSet(KEY+"-gocoyedek-"+Date.now(),raw);}}}
+  lsSet(KEY+"-surum",String(DATA_VERSION));
+  return list;
+}
+function persist(){if(blocked)return false;return lsSet(KEY,JSON.stringify(items))}
+function snapshot(){ /* yeni sürümde ilk açılışta otomatik kopya */
+  const last=+(lsGet(KEY+"-appsurum")||0);if(last===APP_VERSION)return;
+  const raw=lsGet(KEY);
+  if(raw&&raw!=="[]"){const ks=[];for(let i=1;i<=3;i++)ks.push(KEY+"-kopya"+i);
+    for(let i=3;i>1;i--){const p=lsGet(ks[i-2]);if(p)lsSet(ks[i-1],p)}lsSet(ks[0],JSON.stringify({surum:last,tarih:new Date().toISOString(),veri:raw}))}
+  lsSet(KEY+"-appsurum",String(APP_VERSION));
+}
+snapshot();
 let seq=Date.now();const newId=()=>(seq++).toString(36)+Math.random().toString(36).slice(2,6);
 const docRef=i=>({update:async u=>{const x=items.find(y=>y._id===i);if(x)Object.assign(x,u);persist();render()},delete:async()=>{items=items.filter(y=>y._id!==i);persist();render()}});
 col={add:async d=>{const i=newId();items.push(Object.assign({_id:i},d));if(!persist())throw {code:"quota_exceeded"};render();return docRef(i)},doc:docRef};
 items=load();
+if(blocked){$("status").hidden=false;$("status").textContent="Kayıtların okunamadı ama silinmedi, bir kopyası saklandı. Lütfen uygulamayı yapan kişiye haber ver.";}
+/* yedek hatırlatma: 30 günde bir */
+{const lastBk=+(lsGet(KEY+"-sonyedek")||0),first=+(lsGet(KEY+"-ilk")||0);if(!first)lsSet(KEY+"-ilk",String(Date.now()));
+ const since=Date.now()-Math.max(lastBk,first||Date.now());
+ if(!TEST&&items.length>=5&&since>30*864e5){const b=$("bkRemind");b.hidden=false;}}
 if(TEST){$("testbar").hidden=false;$("hello").textContent="Test hesabı";if(!items.length){items=seed();persist()}
   $("testReset").addEventListener("click",()=>{items=seed();persist();render()});}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -602,11 +632,11 @@ $("fbSend").addEventListener("click",()=>{const t=$("fbText").value.trim();if(!t
   window.open("https://wa.me/?text="+encodeURIComponent("Cüzdan uygulaması hakkında: "+t),"_blank")});
 $("bkSave").addEventListener("click",()=>{const b=new Blob([JSON.stringify({uygulama:"Cüzdan",tarih:new Date().toISOString(),kayitlar:items},null,1)],{type:"application/json"});
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="cuzdan-yedek-"+ymd(T0)+".json";document.body.appendChild(a);a.click();a.remove();
-  $("bkMsg").textContent="Yedek indirildi. Dosyayı güvenli bir yere kaydet.";$("bkMsg").className="msg"});
+  lsSet(KEY+"-sonyedek",String(Date.now()));$("bkRemind").hidden=true;$("bkMsg").textContent="Yedek indirildi. Dosyayı güvenli bir yere kaydet.";$("bkMsg").className="msg"});
 $("bkLoad").addEventListener("click",()=>$("bkFile").click());
 $("bkFile").addEventListener("change",async()=>{const f=$("bkFile").files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());const k=Array.isArray(d)?d:d.kayitlar;if(!Array.isArray(k))throw 0;
-    items=k.filter(x=>x&&typeof x==="object"&&x._id&&x.tur);persist();render();$("bkMsg").textContent=items.length+" kayıt yüklendi.";$("bkMsg").className="msg"}
+    lsSet(KEY+"-yuklemeoncesi",JSON.stringify(items));blocked=false;items=k.filter(x=>x&&typeof x==="object"&&x._id&&x.tur);persist();render();$("bkMsg").textContent=items.length+" kayıt yüklendi.";$("bkMsg").className="msg"}
   catch(e){$("bkMsg").textContent="Bu dosya bir Cüzdan yedeği değil.";$("bkMsg").className="msg err"}
   $("bkFile").value=""});
 const BGS=["bg1.jpg","bg2.jpg","bg3.jpg","bg4.jpg","bg5.jpg","bg6.jpg","bg7.jpg","bg8.jpg","bg9.jpg","bg10.jpg","bg11.jpg","bg12.jpg","bg13.jpg"];
